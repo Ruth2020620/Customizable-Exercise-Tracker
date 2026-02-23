@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Wellness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+        }
+
+        .date {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-subtext {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        .milestones {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .milestone-title {
+            font-weight: bold;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            background: #e0e0e0;
+            color: #999;
+        }
+
+        .badge.earned {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #995700;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 20px;
+            height: 28px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+
+        .reward-display {
+            text-align: center;
+            font-size: 2.5em;
+            margin: 15px 0;
+            min-height: 50px;
+        }
+
+        .motivational-text {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1em;
+        }
+
+        .checklist {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .checklist-item {
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            padding: 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .checklist-item:active {
+            transform: scale(0.98);
+        }
+
+        .checklist-item.completed {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.completed .checkbox {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .checklist-item.completed .checkbox::after {
+            opacity: 1;
+        }
+
+        .item-text {
+            flex: 1;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .item-controls {
+            display: flex;
+            gap: 8px;
+            margin-left: 8px;
+        }
+
+        .item-btn {
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            cursor: pointer;
+            padding: 4px 8px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .item-btn:hover {
+            opacity: 1;
+        }
+
+        .item-emoji {
+            font-size: 1.3em;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .checklist-item.completed .item-emoji {
+            opacity: 1;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn-add {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .modal-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stats-toggle {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 0.85em;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 5px;
+        }
+
+        .stats-detail {
+            display: none;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+        }
+
+        .stats-detail.active {
+            display: block;
+        }
+
+        .stats-detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .stats-detail-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💪 Daily Wellness Tracker</h1>
+        <div class="date" id="currentDate"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">This Month</div>
+                <div class="stat-value" id="monthDays">0</div>
+                <div class="stat-subtext">days completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Lifetime</div>
+                <div class="stat-value" id="lifetimePercent">0%</div>
+                <div class="stat-subtext"><span id="lifetimeDays">0</span> total days</div>
+            </div>
+        </div>
+
+        <div class="milestones">
+            <div class="milestone-title">🏆 Milestone Badges</div>
+            <div class="badges" id="badges">
+                <span class="badge" data-days="7">7 Day Starter</span>
+                <span class="badge" data-days="30">30 Day Champion</span>
+                <span class="badge" data-days="60">60 Day Warrior</span>
+                <span class="badge" data-days="100">100 Day Legend</span>
+                <span class="badge" data-days="200">200 Day Master</span>
+                <span class="badge" data-days="300">300 Day Elite</span>
+            </div>
+        </div>
+
+        <div class="stats-toggle">
+            <button class="toggle-btn" onclick="toggleStats()">📊 View Detailed Stats</button>
+        </div>
+        <div class="stats-detail" id="statsDetail">
+            <div class="stats-detail-item">
+                <span>Total days tracked:</span>
+                <strong id="totalTracked">0</strong>
+            </div>
+            <div class="stats-detail-item">
+                <span>Days 75%+ complete:</span>
+                <strong id="days75">0</strong>
+            </div>
+            <div class="stats-detail-item">
+                <span>Perfect days (100%):</span>
+                <strong id="perfectDays">0</strong>
+            </div>
+            <div class="stats-detail-item">
+                <span>Current streak:</span>
+                <strong id="currentStreak">0 days</strong>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-label">Today's Progress</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <div class="reward-display" id="rewardDisplay"></div>
+            <div class="motivational-text" id="motivationalText"></div>
+        </div>
+
+        <ul class="checklist" id="checklist"></ul>
+
+        <button class="btn btn-add" onclick="openAddModal()">➕ Add Exercise</button>
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="completeDay()">✓ Complete Day</button>
+            <button class="btn btn-secondary" onclick="resetDay()">↻ Reset Today</button>
+        </div>
+    </div>
+
+    <div class="modal" id="exerciseModal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Add Exercise</div>
+            <div class="form-group">
+                <label class="form-label">Exercise Name</label>
+                <input type="text" class="form-input" id="exerciseName" placeholder="e.g., 20 Push-ups">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Emoji (optional)</label>
+                <input type="text" class="form-input" id="exerciseEmoji" placeholder="💪" maxlength="2">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveExercise()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_EXERCISES = [
+            { name: 'Fig 4, Clamshell and Side L lifts', emoji: '🦵' },
+            { name: 'High knees, J Jacks 3 min', emoji: '🏃' },
+            { name: '50 Full body standing AB crunches', emoji: '💪' },
+            { name: '25 squats', emoji: '🦵' },
+            { name: '10 push-ups', emoji: '💪' },
+            { name: '10 lunges each side', emoji: '🦵' },
+            { name: '15 calf raises each side', emoji: '🦿' },
+            { name: '15 bird dogs each side', emoji: '🐦' },
+            { name: '20 second plank', emoji: '🧘' },
+            { name: '15 glute bridges', emoji: '🍑' }
+        ];
+
+        const REWARDS = [
+            { threshold: 0, emoji: '', message: 'Let\'s get started!' },
+            { threshold: 0.2, emoji: '⭐', message: 'Great start!' },
+            { threshold: 0.4, emoji: '⭐⭐', message: 'Keep going!' },
+            { threshold: 0.5, emoji: '🌟', message: 'Halfway there!' },
+            { threshold: 0.75, emoji: '🔥', message: 'You\'re crushing it!' },
+            { threshold: 0.9, emoji: '🔥🔥', message: 'Almost perfect!' },
+            { threshold: 1.0, emoji: '🏆', message: 'Perfect day!' }
+        ];
+
+        let exercises = [];
+        let editingIndex = null;
+
+        function init() {
+            updateDate();
+            loadExercises();
+            loadTodayProgress();
+            updateStats();
+            renderChecklist();
+            updateProgress();
+        }
+
+        function updateDate() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', options);
+        }
+
+        function loadExercises() {
+            const saved = localStorage.getItem('exercises');
+            exercises = saved ? JSON.parse(saved) : [...DEFAULT_EXERCISES];
+        }
+
+        function saveExercises() {
+            localStorage.setItem('exercises', JSON.stringify(exercises));
+        }
+
+        function renderChecklist() {
+            const checklist = document.getElementById('checklist');
+            checklist.innerHTML = '';
+
+            exercises.forEach((exercise, index) => {
+                const li = document.createElement('li');
+                li.className = 'checklist-item';
+                li.dataset.index = index;
+                
+                const completed = getTodayCompleted();
+                if (completed.includes(index)) {
+                    li.classList.add('completed');
+                }
+
+                li.innerHTML = `
+                    <div class="checkbox"></div>
+                    <div class="item-text">${exercise.name}</div>
+                    <div class="item-controls">
+                        <button class="item-btn" onclick="editExercise(${index}); event.stopPropagation();" title="Edit">✏️</button>
+                        <button class="item-btn" onclick="deleteExercise(${index}); event.stopPropagation();" title="Delete">🗑️</button>
+                    </div>
+                    <div class="item-emoji">${exercise.emoji || '✅'}</div>
+                `;
+
+                li.addEventListener('click', () => toggleExercise(index));
+                checklist.appendChild(li);
+            });
+        }
+
+        function toggleExercise(index) {
+            const item = document.querySelector(`[data-index="${index}"]`);
+            item.classList.toggle('completed');
+            saveTodayProgress();
+            updateProgress();
+        }
+
+        function getTodayKey() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+
+        function getTodayCompleted() {
+            const key = getTodayKey();
+            const data = localStorage.getItem(`day_${key}`);
+            return data ? JSON.parse(data).completed : [];
+        }
+
+        function saveTodayProgress() {
+            const completed = Array.from(document.querySelectorAll('.checklist-item.completed'))
+                .map(item => parseInt(item.dataset.index));
+            
+            const key = getTodayKey();
+            const total = exercises.length;
+            const percentage = total > 0 ? (completed.length / total) : 0;
+
+            localStorage.setItem(`day_${key}`, JSON.stringify({
+                completed: completed,
+                total: total,
+                percentage: percentage,
+                timestamp: Date.now()
+            }));
+
+            updateStats();
+        }
+
+        function loadTodayProgress() {
+        }
+
+        function updateProgress() {
+            const items = document.querySelectorAll('.checklist-item');
+            const completed = document.querySelectorAll('.checklist-item.completed');
+            const total = items.length;
+            const completedCount = completed.length;
+            const percentage = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+
+            const ratio = total > 0 ? completedCount / total : 0;
+            const currentReward = REWARDS.reduce((acc, reward) => 
+                ratio >= reward.threshold ? reward : acc
+            );
+
+            document.getElementById('rewardDisplay').textContent = currentReward.emoji;
+            document.getElementById('motivationalText').textContent = currentReward.message;
+        }
+
+        function updateStats() {
+            const allDays = getAllDayData();
+            const thisMonth = getThisMonthDays();
+            
+            const monthCompleted = thisMonth.filter(d => d.percentage >= 0.75).length;
+            document.getElementById('monthDays').textContent = monthCompleted;
+
+            const lifetimeDays = allDays.length;
+            const days75Plus = allDays.filter(d => d.percentage >= 0.75).length;
+            const lifetimePercent = lifetimeDays > 0 ? Math.round((days75Plus / lifetimeDays) * 100) : 0;
+            
+            document.getElementById('lifetimePercent').textContent = lifetimePercent + '%';
+            document.getElementById('lifetimeDays').textContent = lifetimeDays;
+
+            document.getElementById('totalTracked').textContent = lifetimeDays;
+            document.getElementById('days75').textContent = days75Plus;
+            document.getElementById('perfectDays').textContent = allDays.filter(d => d.percentage === 1).length;
+            document.getElementById('currentStreak').textContent = calculateStreak(allDays) + ' days';
+
+            updateBadges(days75Plus);
+        }
+
+        function getAllDayData() {
+            const days = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('day_')) {
+                    const data = JSON.parse(localStorage.getItem(key));
+                    days.push({ date: key.replace('day_', ''), ...data });
+                }
+            }
+            return days.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function getThisMonthDays() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const prefix = `${year}-${month}`;
+            
+            return getAllDayData().filter(d => d.date.startsWith(prefix));
+        }
+
+        function calculateStreak(allDays) {
+            if (allDays.length === 0) return 0;
+            
+            const today = new Date();
+            let streak = 0;
+            let currentDate = new Date(today);
+
+            while (true) {
+                const dateKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
+                const dayData = allDays.find(d => d.date === dateKey);
+                
+                if (!dayData || dayData.percentage < 0.75) break;
+                
+                streak++;
+                currentDate.setDate(currentDate.getDate() - 1);
+            }
+
+            return streak;
+        }
+
+        function updateBadges(days75Plus) {
+            const badges = document.querySelectorAll('.badge');
+            badges.forEach(badge => {
+                const required = parseInt(badge.dataset.days);
+                if (days75Plus >= required) {
+                    badge.classList.add('earned');
+                } else {
+                    badge.classList.remove('earned');
+                }
+            });
+        }
+
+        function toggleStats() {
+            document.getElementById('statsDetail').classList.toggle('active');
+        }
+
+        function completeDay() {
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                item.classList.add('completed');
+            });
+            saveTodayProgress();
+            updateProgress();
+        }
+
+        function resetDay() {
+            if (confirm('Reset all exercises for today?')) {
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    item.classList.remove('completed');
+                });
+                saveTodayProgress();
+                updateProgress();
+            }
+        }
+
+        function openAddModal() {
+            editingIndex = null;
+            document.getElementById('modalTitle').textContent = 'Add Exercise';
+            document.getElementById('exerciseName').value = '';
+            document.getElementById('exerciseEmoji').value = '';
+            document.getElementById('exerciseModal').classList.add('active');
+        }
+
+        function editExercise(index) {
+            editingIndex = index;
+            const exercise = exercises[index];
+            document.getElementById('modalTitle').textContent = 'Edit Exercise';
+            document.getElementById('exerciseName').value = exercise.name;
+            document.getElementById('exerciseEmoji').value = exercise.emoji || '';
+            document.getElementById('exerciseModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('exerciseModal').classList.remove('active');
+        }
+
+        function saveExercise() {
+            const name = document.getElementById('exerciseName').value.trim();
+            const emoji = document.getElementById('exerciseEmoji').value.trim();
+
+            if (!name) {
+                alert('Please enter an exercise name');
+                return;
+            }
+
+            const exercise = { name, emoji: emoji || '✅' };
+
+            if (editingIndex !== null) {
+                exercises[editingIndex] = exercise;
+            } else {
+                exercises.push(exercise);
+            }
+
+            saveExercises();
+            renderChecklist();
+            updateProgress();
+            closeModal();
+        }
+
+        function deleteExercise(index) {
+            if (confirm('Delete this exercise? Your historical completion data will be preserved.')) {
+                exercises.splice(index, 1);
+                saveExercises();
+                renderChecklist();
+                updateProgress();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
